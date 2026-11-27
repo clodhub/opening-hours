@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "stores": [
+    {
+      "id": "settings",
+      "schema": {
+        "name": "com.clodhub/active-schedule",
+        "version": "1.0.0",
+        "file": "interfaces/active-schedule.schema.json"
+      }
+    }
+  ],
+  "export": [
+    {
+      "format": "ndjson",
+      "portable": true,
+      "operation": "exportAll",
+      "description": "The records store's exportAll: the activeSchedule document of the settings collection is one line of the records export whose document follows interfaces/active-schedule.schema.json."
+    }
+  ],
+  "import": [
+    {
+      "format": "ndjson",
+      "portable": true,
+      "operation": "importAll"
+    }
+  ],
+  "steps": [],
+  "verification": {
+    "counts": true,
+    "checksums": "none: one document, compared whole after the import",
+    "sampleReadBack": 1,
+    "endToEnd": "tests/web.test.ts"
+  },
+  "limits": {
+    "maxMegabytes": 1,
+    "requiresStop": false,
+    "cannotPreserve": []
+  },
+  "retention": {
+    "afterRemovalDays": 0
+  }
+}

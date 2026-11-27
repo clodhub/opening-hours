@@ -1,0 +1,38 @@
+{
+  "id": "com.clodhub.opening-hours",
+  "name": "Opening hours",
+  "kind": "component",
+  "status": "example",
+  "package": "pkg:clod/com.clodhub/opening-hours",
+  "version": "0.1.0",
+  "ports": [
+    {
+      "id": "records",
+      "name": "Records",
+      "direction": "input",
+      "kind": "interface",
+      "type": "com.clodhub/records",
+      "version": "1.0.0",
+      "required": false,
+      "cardinality": "one"
+    },
+    {
+      "id": "opening-hours",
+      "name": "Opening hours",
+      "direction": "output",
+      "kind": "interface",
+      "type": "com.clodhub/opening-hours",
+      "version": "1.0.0"
+    }
+  ],
+  "settings": [
+    {
+      "id": "leadDays",
+      "name": "Leaddays",
+      "type": "number",
+      "required": false,
+      "secret": false,
+      "default": 1
+    }
+  ]
+}

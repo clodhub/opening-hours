@@ -1,0 +1,335 @@
+{
+  "name": "opening-hours",
+  "version": "0.1.0",
+  "sourceRevision": "219d7dc979278f850fe0efd83c5e11eee26c3217",
+  "title": "Opening hours",
+  "description": "A shop's weekly opening hours in its own time zone: named schedules and the one in force, the dates and times that can be booked, wall-clock arithmetic in any IANA zone across daylight saving changes, and the hours as schema.org texts and in words.",
+  "facilities": [
+    {
+      "id": "opening-hours",
+      "description": "Weekly schedules, the schedule in force, bookable dates and times, time zone arithmetic, schema.org opening hours and a summary in words"
+    }
+  ],
+  "provides": [
+    {
+      "id": "opening-hours",
+      "type": "com.clodhub/opening-hours",
+      "version": "1.0.0",
+      "path": "interfaces/opening-hours.json"
+    }
+  ],
+  "requires": [
+    {
+      "id": "records",
+      "type": "com.clodhub/records",
+      "version": "1.0.0",
+      "path": "interfaces/required-records.json",
+      "optional": true
+    }
+  ],
+  "collect": [
+    {
+      "id": "leadDays",
+      "type": "integer",
+      "grammar": "integer",
+      "required": false,
+      "secret": false,
+      "default": 1
+    }
+  ],
+  "dependencies": [],
+  "tools": {
+    "node": "26.5"
+  },
+  "suites": [
+    {
+      "id": "web",
+      "argv": [
+        "node",
+        "--test",
+        "tests/web.test.ts"
+      ]
+    }
+  ],
+  "templates": [
+    "implementation/web/settings.ts"
+  ],
+  "text": {
+    "purpose": "A shop that takes bookings opens on some days, in one or two windows a day, and may switch between weeks (summer and winter hours). This component holds those weeks as data (`BookingCalendar`: a time zone, schedules, a default schedule), keeps which schedule is in force, and answers the questions every booking page asks: which days are closed, the first date a customer may book, whether a date and time can be booked (`INVALID_FORMAT`, `TOO_SOON`, `CLOSED_DAY`, `OUTSIDE_HOURS`). It also does the wall-clock arithmetic the other booking components share: today in the shop's zone, the instant a wall-clock time names, the offset and the time an instant shows, in any IANA zone and on the days the clocks change, with `Intl.DateTimeFormat` only. The same hours give the schema.org `openingHours` texts for search engines and the summary shown on the contact page.",
+    "userInputs": "`leadDays` is the number of whole days between today and the first bookable date: 1 (the default) books from tomorrow, 0 allows bookings later today. The hours themselves are shop content: the application passes a `BookingCalendar` it keeps with its other content.",
+    "integration": "Pure functions on the web and the server: `web/index.ts` for pages, `server/index.ts` for routes (it re-exports the web module and adds `createActiveSchedule`). The application validates its calendar with `validateCalendar` when it loads its content, creates one `createActiveSchedule({ records, calendar })` per server process and gives `get()` and `set(id)` to its pages and its staff route. The optional `records` requirement is a records store; the choice is kept in its `settings` collection, document `activeSchedule`. Without a store the choice lasts as long as the process. Other components take this module as an argument where they need zone arithmetic (appointment-slots requires it as `opening-hours`).",
+    "infrastructure": "No service or account. With a records store, one document in the `settings` collection.",
+    "verification": "`tests/web.test.ts` checks the settings template, every exported function, Example Studio's two weeks giving their schema.org texts and words, daylight saving changes in Madrid (29 March and 25 October 2026), Sydney (4 October and 5 April 2026) and Santiago (a change at midnight), weekdays in Auckland, the active schedule kept in a records store, read by a second process and carried through an export and import, the fall-back to the default schedule, and the example. The class suite (`classes/opening-hours-class/check.mjs`) checks the same contract against any implementation.",
+    "scenarios": "Example Studio in Madrid opens Monday to Thursday in two windows and on Saturday morning, and switches to summer hours in July from its staff page; the booking form starts on the first open day and refuses Sunday; the contact page shows `Mon–Thu: 09:00–14:00, 16:00–19:00 | ...` and the page's structured data carries `Mo-Th 09:00-14:00`. A shop in Sydney uses the same component with `Australia/Sydney`.",
+    "updates": "Patch updates replace the files only. The `activeSchedule` document keeps its shape (`interfaces/active-schedule.schema.json`); removing the component leaves it in the store, where it does no harm."
+  },
+  "agentInstructions": "Select this component for the opening-hours slot of any shop that takes bookings. Leave `leadDays` at the recipe's answer (1 unless the owner accepts bookings for later the same day). Connect the records store to the optional `records` port when the shop has one, so every server process sees the same schedule. Write the shop's weeks into the application's content as a `BookingCalendar` (time zone from the shop's answers) and check it with `validateCalendar` in the application's content test.",
+  "developerInstructions": "Keep the calendar with the shop's content, for example `content/hours.json`: `{ \"timeZone\": \"Europe/Madrid\", \"defaultSchedule\": \"standard\", \"schedules\": [{ \"id\": \"standard\", \"name\": { \"en\": \"Standard hours\" }, \"hours\": { \"1\": [{ \"open\": \"09:00\", \"close\": \"14:00\" }] } }] }`. Days are \"0\" (Sunday) to \"6\" (Saturday); a missing day is closed; windows are in order; `byAppointmentDays` lists closed days open by appointment. Render the contact page's hours with `describeHours(schedule, { language, byAppointment, closed })` and the JSON-LD `openingHours` with `openingHoursSpecification(schedule.hours)`. Guard the staff route that calls `set(id)` (staff-access).",
+  "suitability": {
+    "format": 1,
+    "jobs": [
+      "opening-hours"
+    ],
+    "profiles": [
+      {
+        "id": "any",
+        "load": {},
+        "cost": "none",
+        "regions": [
+          "any"
+        ],
+        "compliance": []
+      }
+    ],
+    "notes": "Pure functions; with a records store, one small settings document."
+  },
+  "migration": {
+    "format": 1,
+    "stores": [
+      {
+        "id": "settings",
+        "schema": {
+          "name": "com.clodhub/active-schedule",
+          "version": "1.0.0",
+          "file": "interfaces/active-schedule.schema.json"
+        }
+      }
+    ],
+    "export": [
+      {
+        "format": "ndjson",
+        "portable": true,
+        "operation": "exportAll",
+        "description": "The records store's exportAll: the activeSchedule document of the settings collection is one line of the records export whose document follows interfaces/active-schedule.schema.json."
+      }
+    ],
+    "import": [
+      {
+        "format": "ndjson",
+        "portable": true,
+        "operation": "importAll"
+      }
+    ],
+    "steps": [],
+    "verification": {
+      "counts": true,
+      "checksums": "none: one document, compared whole after the import",
+      "sampleReadBack": 1,
+      "endToEnd": "tests/web.test.ts"
+    },
+    "limits": {
+      "maxMegabytes": 1,
+      "requiresStop": false,
+      "cannotPreserve": []
+    },
+    "retention": {
+      "afterRemovalDays": 0
+    }
+  },
+  "infrastructure": {
+    "accounts": [],
+    "deployedReason": "No deployed service: functions in the application, and one settings document in its records store when it has one."
+  },
+  "modules": {
+    "web": "web/index.ts",
+    "server": "server/index.ts"
+  },
+  "toolchains": {
+    "server": [
+      {
+        "name": "node",
+        "versionRange": ">=26.5.0 <27.0.0",
+        "probe": [
+          "node",
+          "--version"
+        ],
+        "install": {
+          "macos": [
+            "brew",
+            "install",
+            "node"
+          ],
+          "windows": [
+            "winget",
+            "install",
+            "--exact",
+            "--id",
+            "OpenJS.NodeJS"
+          ],
+          "linux": null
+        },
+        "manual": "Without the package manager, install Node 26 from nodejs.org (the installer, or the zip or tar archive with its folder put first on PATH); on Linux also from the NodeSource repository."
+      }
+    ],
+    "web": [
+      {
+        "name": "node",
+        "versionRange": ">=26.5.0 <27.0.0",
+        "probe": [
+          "node",
+          "--version"
+        ],
+        "install": {
+          "macos": [
+            "brew",
+            "install",
+            "node"
+          ],
+          "windows": [
+            "winget",
+            "install",
+            "--exact",
+            "--id",
+            "OpenJS.NodeJS"
+          ],
+          "linux": null
+        },
+        "manual": "Without the package manager, install Node 26 from nodejs.org (the installer, or the zip or tar archive with its folder put first on PATH); on Linux also from the NodeSource repository."
+      }
+    ]
+  },
+  "upstream": [],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=26.5.0 <27.0.0"
+    },
+    "frameworks": {},
+    "dependencies": [],
+    "styles": {
+      "scope": "none",
+      "namespaces": [],
+      "conflicts": []
+    }
+  },
+  "maintenance": {
+    "owners": [
+      "Level N Ltd"
+    ],
+    "contact": "https://github.com/clodhub/opening-hours/issues",
+    "repository": "https://github.com/clodhub/opening-hours",
+    "updates": {
+      "source": "https://github.com/clodhub/opening-hours/releases",
+      "strategy": "manual"
+    }
+  },
+  "classes": [
+    {
+      "reference": {
+        "name": "pkg:clod/com.clodhub/opening-hours-class",
+        "version": "1.0.0",
+        "digest": "2a11399b774f8db109fc7741f756b485d7710afa529a0a0376db3a65989c3383"
+      },
+      "descriptor": {
+        "format": 3,
+        "name": "pkg:clod/com.clodhub/opening-hours-class",
+        "version": "1.0.0",
+        "title": "Opening hours",
+        "summary": "Weekly opening hours in the shop's time zone: schedules, the one in force, bookable dates and times, wall-clock arithmetic across daylight saving changes, schema.org texts",
+        "category": "scheduling/recurring",
+        "presentation": "none",
+        "provides": [
+          {
+            "type": "com.clodhub/opening-hours",
+            "version": "1.0.0",
+            "path": "classes/opening-hours-class/opening-hours.json",
+            "modules": {
+              "web": [
+                "web/index.ts"
+              ],
+              "server": [
+                "server/index.ts"
+              ]
+            }
+          }
+        ],
+        "requires": [
+          {
+            "type": "com.clodhub/records",
+            "version": "1.0.0"
+          }
+        ],
+        "settings": {
+          "type": "object",
+          "properties": {
+            "leadDays": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "inventory": [
+          {
+            "path": "classes/opening-hours-class/active-schedule.schema.json",
+            "digest": "f7ba6aab4cc9fc51bd4e631e2261509171f828bc35087e880cf75c17b9e5926d"
+          },
+          {
+            "path": "classes/opening-hours-class/check.mjs",
+            "digest": "c3ccc1e2384833c6ec4e14458171d1ad96d5f6c289ee0985743054e7adc8896c"
+          },
+          {
+            "path": "classes/opening-hours-class/opening-hours.json",
+            "digest": "eee2b67f52b536eb9ba4d4ffa7b5c8f8638d0c3be583f5fe3708fe0f774327fd"
+          },
+          {
+            "path": "classes/opening-hours-class/records.ts",
+            "digest": "f4989bd36054bae7fd4fe56744d16050d9bb464d5f79081fbd372635975c91c3"
+          },
+          {
+            "path": "classes/opening-hours-class/runtime.mjs",
+            "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
+          }
+        ],
+        "verification": [
+          {
+            "id": "shared",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/opening-hours-class/check.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5"
+            },
+            "fixtures": [
+              "classes/opening-hours-class/check.mjs",
+              "classes/opening-hours-class/records.ts"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 60,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          }
+        ]
+      }
+    }
+  ],
+  "implements": [
+    {
+      "name": "pkg:clod/com.clodhub/opening-hours-class",
+      "version": "1.0.0",
+      "digest": "2a11399b774f8db109fc7741f756b485d7710afa529a0a0376db3a65989c3383"
+    }
+  ],
+  "release": {
+    "channel": "features",
+    "fixes": []
+  },
+  "images": [],
+  "vulnerabilityWaivers": [],
+  "supportedPlatforms": [
+    "server",
+    "web"
+  ],
+  "licence": "Apache-2.0",
+  "licenceFile": "LICENCE",
+  "noticeFile": "NOTICE",
+  "platforms": [
+    "server",
+    "web"
+  ]
+}
