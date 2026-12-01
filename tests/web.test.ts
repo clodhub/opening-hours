@@ -11,7 +11,7 @@ import { createStore } from "./fixtures/records.ts";
 import { calendar, quiet, regular, schemaOrg } from "./fixtures/schedules.ts";
 import * as source from "./fixtures/source-rules.ts";
 import { importRendered, placeholders } from "./render.ts";
-import { studioHours } from "../examples/consumer.ts";
+import { shopHours } from "../examples/consumer.ts";
 
 const template = new URL("../implementation/web/settings.ts", import.meta.url);
 const at = (iso: string) => () => new Date(iso);
@@ -35,7 +35,7 @@ test("the web and server entry modules offer the same functions", () => {
   assert.deepEqual(Object.keys(server).filter((name) => !(name in web)).sort(), ["ACTIVE_SCHEDULE_ID", "SETTINGS_COLLECTION", "createActiveSchedule"]);
 });
 
-test("validateCalendar accepts Example Studio's two weeks and lists every problem of a broken calendar", () => {
+test("validateCalendar accepts Example Shop's two weeks and lists every problem of a broken calendar", () => {
   assert.deepEqual(validateCalendar(calendar), []);
   assert.deepEqual(validateCalendar({ timeZone: "Australia/Sydney", schedules: [{ id: "only", hours: { "3": [{ open: "09:00", close: "24:00" }] } }], defaultSchedule: "only" }), []);
   assert.deepEqual(validateCalendar(null), ["the calendar must be an object with timeZone, schedules and defaultSchedule"]);
@@ -162,7 +162,7 @@ test("checkBooking keeps the source's codes and their order", () => {
   assert.deepEqual(checkBooking("2026-03-03", "11:30", regular, sameDay), { ok: true });
 });
 
-test("the source's own booking rules give the same answers on Example Studio's weeks (run by a copy of the source)", () => {
+test("the source's own booking rules give the same answers on Example Shop's weeks (run by a copy of the source)", () => {
   assert.deepEqual({ regular: closedDays(regular), quiet: closedDays(quiet) }, source.closedDays);
   for (const item of source.days) {
     const now = at(item.now);
@@ -327,7 +327,7 @@ test("the active schedule survives a records export and import (migration.json e
 
 test("the example shows the summer week and checks a booking time", async () => {
   // Wednesday 1 July 2026, 10:00 in Madrid.
-  const result = await studioHours(at("2026-07-01T08:00:00Z"));
+  const result = await shopHours(at("2026-07-01T08:00:00Z"));
   assert.deepEqual(result, {
     summary: "Mon\u2013Thu: 08:00\u201315:00 | Fri, Sat: closed | Sun: by appointment",
     openingHours: ["Mo-Th 08:00-15:00"],

@@ -1,4 +1,4 @@
-// Results of the source's own booking rules and zone offsets for Europe/Madrid on Example Studio's two weeks, run by a
+// Results of the source's own booking rules and zone offsets for Europe/Madrid on Example Shop's two weeks, run by a
 // copy of that code outside the package (see SOURCE.md). Generated; do not edit.
 export const closedDays = {"regular":[0,1],"quiet":[0,1]};
 

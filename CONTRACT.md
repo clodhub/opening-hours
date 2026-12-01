@@ -39,12 +39,12 @@ Pure functions on the web and the server: `web/index.ts` for pages, `server/inde
 No service or account. With a records store, one document in the `settings` collection.
 
 ## Verification
-`tests/web.test.ts` checks the settings template, every exported function, Example Studio's two weeks giving their schema.org texts and words, daylight saving changes in Madrid (29 March and 25 October 2026), Sydney (4 October and 5 April 2026) and Santiago (a change at midnight), weekdays in Auckland, the active schedule kept in a records store, read by a second process and carried through an export and import, the fall-back to the default schedule, and the example. The class suite (`classes/opening-hours-class/check.mjs`) checks the same contract against any implementation.
+`tests/web.test.ts` checks the settings template, every exported function, Example Shop's two weeks giving their schema.org texts and words, daylight saving changes in Madrid (29 March and 25 October 2026), Sydney (4 October and 5 April 2026) and Santiago (a change at midnight), weekdays in Auckland, the active schedule kept in a records store, read by a second process and carried through an export and import, the fall-back to the default schedule, and the example. The class suite (`classes/opening-hours-class/check.mjs`) checks the same contract against any implementation.
 
 - `node --test tests/web.test.ts` (web, required-local; tools: node 26.5)
 
 ## Scenarios and presentation
-Example Studio in Madrid opens Monday to Thursday in two windows and on Saturday morning, and switches to summer hours in July from its staff page; the booking form starts on the first open day and refuses Sunday; the contact page shows `Mon–Thu: 09:00–14:00, 16:00–19:00 | ...` and the page's structured data carries `Mo-Th 09:00-14:00`. A shop in Sydney uses the same component with `Australia/Sydney`.
+Example Shop in Madrid opens Monday to Thursday in two windows and on Saturday morning, and switches to summer hours in July from its staff page; the booking form starts on the first open day and refuses Sunday; the contact page shows `Mon–Thu: 09:00–14:00, 16:00–19:00 | ...` and the page's structured data carries `Mo-Th 09:00-14:00`. A shop in Sydney uses the same component with `Australia/Sydney`.
 
 ## Updates and removal
 Patch updates replace the files only. The `activeSchedule` document keeps its shape (`interfaces/active-schedule.schema.json`); removing the component leaves it in the store, where it does no harm.

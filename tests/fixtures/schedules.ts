@@ -1,4 +1,4 @@
-// Example Studio's two weeks as data, and the schema.org texts they give, written out by hand from the rules.
+// Example Shop's two weeks as data, and the schema.org texts they give, written out by hand from the rules.
 import type { BookingCalendar, WeekHours } from "../../implementation/web/index.ts";
 
 const day = (...windows: Array<[string, string]>) => windows.map(([open, close]) => ({ open, close }));

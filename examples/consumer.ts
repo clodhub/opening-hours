@@ -1,7 +1,7 @@
 import { checkBooking, describeHours, firstBookableDate, openingHoursSpecification, type BookingCalendar } from "../implementation/web/index.ts";
 import { createActiveSchedule } from "../implementation/server/index.ts";
 
-// Example Studio's two weeks: the standard one, and a summer one with Sunday by appointment.
+// Example Shop's two weeks: the standard one, and a summer one with Sunday by appointment.
 export const calendar: BookingCalendar = {
   timeZone: "Europe/Madrid",
   schedules: [
@@ -29,7 +29,7 @@ export const calendar: BookingCalendar = {
 
 // The shop page shows the hours in words and in its structured data; the booking form starts on the first open day
 // and checks the chosen time before asking for payment.
-export async function studioHours(now: () => Date) {
+export async function shopHours(now: () => Date) {
   const active = createActiveSchedule({ calendar, now });
   await active.set("summer");
   const { schedule } = await active.get();

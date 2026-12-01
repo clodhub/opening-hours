@@ -3,7 +3,7 @@
 ## For the agent
 Select this component for the opening-hours slot of any shop that takes bookings. Leave `leadDays` at the recipe's answer (1 unless the owner accepts bookings for later the same day). Connect the records store to the optional `records` port when the shop has one, so every server process sees the same schedule. Write the shop's weeks into the application's content as a `BookingCalendar` (time zone from the shop's answers) and check it with `validateCalendar` in the application's content test.
 
-- Select package `pkg:clod/com.clodhub/opening-hours` version `0.1.0`.
+- Select package `pkg:clod/com.clodhub/opening-hours` version `0.2.0`.
 - Settings to configure:
   - `leadDays` (integer; optional; default `1`)
 - Connect the provided `opening-hours` (com.clodhub/opening-hours 1.0.0) to appointment-slots and to reservations.
